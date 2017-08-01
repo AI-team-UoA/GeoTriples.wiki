@@ -2,53 +2,15 @@
  Publishing geospatial data as Linked Open Geospatial Data 
 
 ## Quickstart##
-### Use GeoTriples binaries (Unix & Windows) ###
+### Use GeoTriples binaries (Unix) ###
 Assuming [Java >=7](https://www.java.com/en/download/) installed:
 
-Download GeoTriples binaries at: http://linkedeodata.github.io/GeoTriples/geotriples-1.1.6-SNAPSHOT-bin.zip
+Download GeoTriples binaries at: http://geotriples.di.uoa.gr/downloads/geotriples-1.1.6-bin.zip
 *	Unzip the downloaded file `geotriples-<version>-bin.zip`
 *	Change directory to `geotriples-<version>-bin`
-*	Under the `bin` directory you can find all available starter scripts for GeoTriples
+*	Under the `bin` directory you can find the available starter script for GeoTriples
 
-	> `bin/geotriples-mapping` (`bin/geotriples-mapping.bat` for Windows users) 
-	
-	> `bin/geotriples-rdf` (`bin/geotriples-rdf.bat` for Windows users) 
-	
-	> `bin/geotriples-gui` (`bin/geotriples-gui.bat` for Windows users) 
-	
-	> `bin/geotriples-all` (`bin/geotriples-all.bat` for Windows users) 
-
-#### Scripts ####
-GeoTriples' binaries are accompanied with some scripts to accelerate the process of transforming data into RDF. These scripts invoke the RML processor. If you like to use the R2RML processor see the Building From Sources section.
-##### Mapping Generation #####
-To generate an *RML mapping* file for your data, invoke the `geotriples-mapping` starter script.
-Type `bin/geotriples-mapping help` to get the usage message. An example execution is the following:
-```bash
-$ bin/geotriples-mapping -o mapping.tll input.shp # generate mapping for a Shapefile
-$ bin/geotriples-mapping -o mapping.tll input.csv # generate mapping for a CSV
-$ bin/geotriples-mapping -o mapping.tll -u username -p password jdbc:postgresql://localhost/database # generate mapping for a Postgresql database
-```
-which processes the input file or the given database to generate an RML mapping.
-##### Dump RDF #####
-Given an *RML mapping* file, you can process it with GeoTriples using `geotriples-rdf` to convert data into RDF. Type `bin/geotriples-rdf help` to get the usage message. An example execution is the following:
-```bash
-$ bin/geotriples-rdf -o output.nt mapping.ttl # using the default N-TRIPLES format
-$ bin/geotriples-rdf -o output.nt -f TURTLE mapping.ttl # TURTLE format
-```
-which processes the mapping file mapping.ttl and generates the RDF graph using N-Triples or TURTLE format in the file output.nt.
-##### GeoTriples Graphical Interface #####
-GeoTriples graphical interface can be invoked by `bin/geotriples-gui` script
-
-![Architecture](https://cloud.githubusercontent.com/assets/5632546/19274697/3e4abe10-8fd1-11e6-9437-075f9f533114.png "The graphical interface of GeoTriples")
-
-##### GeoTriples command line tool #####
-The full functionality of GeoTriples is only available through the GeoTriples command line tool using the script `geotriples-all`
-Type `bin/geotriples-all` to get usage information.
-
------------------------ ------------------------------------
-<img src="http://www.clker.com/cliparts/7/t/J/d/u/E/emblem-important-th.png" alt="Tip" width="50px" height="50px"> When generating a mapping consider the extension of the input file; GeoTriples consults the extension to interpret/process the data. For example, input.**csv** should be a **comma separated** value file. If you would like to process a **tab separated** file input.csv, then consider renaming to input.**tsv**
-
-----------------------------------------------------------------
+	> `bin/geotriples-cmd`
 
 ### Building from sources ###
 Assuming git, [Maven](http://maven.apache.org/download.cgi =25x25) and [Java >=7](https://www.java.com/en/download/) installed:
@@ -56,14 +18,15 @@ Assuming git, [Maven](http://maven.apache.org/download.cgi =25x25) and [Java >=7
 $ git clone https://github.com/LinkedEOData/GeoTriples.git
 $ cd GeoTriples
 $ mvn clean package
-$ java -jar target/geotriples-<version>-cmd.jar [Options] [Argument]
+$ cd geotriples-core/target
+$ java -cp "./dependency-jars/*:geotriples-core-<version>-SNAPSHOT.jar" eu.linkedeodata.geotriples.GeoTriplesCMD [Options] [Argument]
 
-# [Optional for unix based distros: Add an alias for executing the jar file with command `geotriples-cmd`]
-$ echo "alias geotriples-cmd='java -jar `pwd`/target/geotriples-<version>-cmd.jar'" >> ~/.bashrc
+# [Optional: Add an alias for executing the jar file with command `geotriples-cmd`]
+$ echo "alias geotriples-cmd='java -cp \"<GEOTRIPLES_HOME>/geotriples-core/target/dependency-jars/*:<GEOTRIPLES_HOME>/geotriples-core/target/geotriples-core-<version>-SNAPSHOT.jar\" eu.linkedeodata.geotriples.GeoTriplesCMD'" >> ~/.bashrc
 ```
 
 ### GeoTriples Modes ###
-GeoTriples consists of three modules. The Mapping Generator which automatically produces an R2RML/RML mapping file according to the input source's schema, the R2RML/RML processor which processes an R2RML/RML mapping and generates an RDF graph, and finally the Ontology Based Data Access (OBDA) module that evaluates stSPARQL/GeoSPARQL queries over a relational database.
+GeoTriples consists of two modules. The Mapping Generator which automatically produces an R2RML/RML mapping file according to the input source's schema and the R2RML/RML processor which processes an R2RML/RML mapping and generates an RDF graph.
 
 #### Automatic generation of R2RML/RML mappings ####
 - Relational Database 
@@ -78,7 +41,10 @@ $ geotriples-cmd generate_mapping -b baseURI [-o mappingFile] [-rml] fileURL
 ```bash
 $ geotriples-cmd generate_mapping -b baseURI [-o RMLmappingFile] [-rp rootpath] [-r rootelement] [-onlyns namespace] [-ns namespaces] [-x XSDfile] fileURL
 ```
+----------------------- ------------------------------------
+<img src="http://www.clker.com/cliparts/7/t/J/d/u/E/emblem-important-th.png" alt="Tip" width="50px" height="50px"> When generating a mapping consider the extension of the input file; GeoTriples consults the extension to interpret/process the data. For example, input.**csv** should be a **comma separated** value file. If you would like to process a **tab separated** file input.csv, then consider renaming to input.**tsv**
 
+----------------------------------------------------------------
 #### Transformation into RDF ####
 - Relational Database
 ```bash
@@ -94,8 +60,8 @@ $ geotriples-cmd dump_rdf  -rml [-f format] [-b baseURI] [-o rdfoutfile] [-s eps
 ```
 
 ### GeoTriples Architecture ###
-GeoTriples comprises three main
-components: the mapping generator, R2RML/RML processor and the [ontop-spatial](https://github.com/ConstantB/ontop-spatial) OBDA evaluator. The mapping
+GeoTriples comprises two main
+components: the mapping generator and the R2RML/RML processor. The mapping
 generator takes as input a data source and creates automatically an R2RML or RML
 mapping that transforms it into an RDF graph. The generated mapping is
 enriched with subject and predicate-object maps, in order to take into account
@@ -106,7 +72,7 @@ the representation of a transformation function over input data. Afterwards,
 the user may edit the generated R2RML mapping document to comply with
 her requirements (e.g., use a different vocabulary).
 
-![Architecture](https://cloud.githubusercontent.com/assets/5632546/19224116/f501bb90-8e87-11e6-939d-24cce9c6ff6a.png "The architecture of GeoTriples")
+![Architecture](http://geotriples.di.uoa.gr/images/geotriples-basic-architecture.png "The architecture of GeoTriples")
 
 ### RML Processor ###
 GeoTriples also supports an extended version of [RML](http://rml.io/) mapping language by extending the [RML processor](https://github.com/mmlab/RMLProcessor) to address the spatial information.

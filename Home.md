@@ -20,13 +20,24 @@ $ cd GeoTriples
 $ mvn clean package
 $ cd geotriples-core/target
 $ java -cp "./dependency-jars/*:geotriples-core-<version>-SNAPSHOT.jar" eu.linkedeodata.geotriples.GeoTriplesCMD [Options] [Argument]
+# [In order to use the OBDA mode, download the latest version of ontop-spatial (https://github.com/ConstantB/ontop-spatial) and add its dependencies to the classpath. ]
 
 # [Optional: Add an alias for executing the jar file with command `geotriples-cmd`]
 $ echo "alias geotriples-cmd='java -cp \"<GEOTRIPLES_HOME>/geotriples-core/target/dependency-jars/*:<GEOTRIPLES_HOME>/geotriples-core/target/geotriples-core-<version>-SNAPSHOT.jar\" eu.linkedeodata.geotriples.GeoTriplesCMD'" >> ~/.bashrc
 ```
 
-### GeoTriples Modes ###
-GeoTriples consists of two modules. The Mapping Generator which automatically produces an R2RML/RML mapping file according to the input source's schema and the R2RML/RML processor which processes an R2RML/RML mapping and generates an RDF graph.
+### Goal ###
+GeoTriples is a tool for transforming geospatial data from their original formats (e.g., shapefiles or spatially-enabled relational databases) into RDF. The following input formats are supported: spatially-enabled relational databases (PostGIS and MonetDB), ESRI shapefiles and XML, GML, KML, JSON, GeoJSON and CSV documents.
+
+### Support for [R2RML](https://www.w3.org/TR/r2rml/) and [RML](http://rml.io/) mappings ###
+GeoTriples supports the mapping languages  R2RML and RML  and extends them for modeling the transformation of geospatial data into RDF graphs.
+
+### GeoTriples Architecture ###
+GeoTriples comprises two main components: the mapping generator and the R2RML/RML mapping processor. The mapping generator takes as input a geospatial data source (e.g., a shapefile) and creates automatically an R2RML or RML mapping that can transform the input into an RDF graph which uses the [GeoSPARQL](http://www.opengeospatial.org/standards/geosparql) vocabulary. The user may edit the generated R2RML/RML mapping document to comply with her requirements (e.g., use a vocabulary different than the one of GeoSPARQL). Then, the mapping processor executes the R2RML/RML mappings to produce the output geospatial RDF graph. The mapping processor of GeoTriples comes in two forms: a single-node implementation and an implementation that uses [Apache Hadoop](http://hadoop.apache.org/) for dealing with big geospatial data. The second implementation can be found [here](https://github.com/dimitrianos/GeoTriples-Hadoop).
+
+It is often the case in applications that relevant geospatial data is stored in spatially-enabled relational databases (e.g., PostGIS) or files (e.g., shapefiles), and its owners do not want to explicitly transform it into linked data. For example, this might be because these data sources get frequently updated and/or are very large. If this is the case, GeoTriples is still very useful. GeoTriples users can use the generated mappings in the system [Ontop-spatial](http://ontop-spatial.di.uoa.gr/) to view their data sources virtually as linked data. Ontop-spatial is a geospatial Ontology-Based Data Access  system which performs on-the-fly GeoSPARQL-to-SQL translation over spatially-enabled relational databases using ontologies and mappings.
+
+![Architecture](http://geotriples.di.uoa.gr/images/geotriples.jpeg "The architecture of GeoTriples")
 
 #### Automatic generation of R2RML/RML mappings ####
 - Relational Database 
@@ -58,25 +69,9 @@ $ geotriples-cmd dump_rdf [-rml] [-f format] [-b baseURI] [-o rdfoutfile] [-s ep
 ```bash
 $ geotriples-cmd dump_rdf  -rml [-f format] [-b baseURI] [-o rdfoutfile] [-s epsgcode] inputRMLmappingfile
 ```
-
-### GeoTriples Architecture ###
-GeoTriples comprises two main
-components: the mapping generator and the R2RML/RML processor. The mapping
-generator takes as input a data source and creates automatically an R2RML or RML
-mapping that transforms it into an RDF graph. The generated mapping is
-enriched with subject and predicate-object maps, in order to take into account
-the specifities of geospatial data and cater for all transformations that are
-needed to produce an RDF graph that is compliant with the GeoSPARQL
-vocabulary. To accomplish this task, we extend R2RML mappings to allow
-the representation of a transformation function over input data. Afterwards,
-the user may edit the generated R2RML mapping document to comply with
-her requirements (e.g., use a different vocabulary).
-
-![Architecture](http://geotriples.di.uoa.gr/images/geotriples-basic-architecture.png "The architecture of GeoTriples")
-
 ### RML Processor ###
-GeoTriples also supports an extended version of [RML](http://rml.io/) mapping language by extending the [RML processor](https://github.com/mmlab/RMLProcessor) to address the spatial information.
-[RML](http://rml.io/) is defined as a superset language of [R2RML](http://www.w3.org/TR/r2rml/). The strong point of RML, is that is designed to allow the process of data that *do not necessarily* rely in tables and thus not having an explicit iteration pattern.
+GeoTriples also supports an extended version of RML mapping language by extending the [RML processor](https://github.com/mmlab/RMLProcessor) to address the spatial information.
+RML is defined as a superset language of R2RML. The strong point of RML, is that is designed to allow the process of data that *do not necessarily* rely in tables and thus not having an explicit iteration pattern.
 
 For example, the farms.xml (see below) cannot be iterated in per row fashion, because it has nested elements.
 ```xml
